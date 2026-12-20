@@ -255,7 +255,7 @@ jobs:
           # cargo group in ksud (#717)"). The current SUSFS 50_add patches no
           # longer reference fake_state, so the old 5-family link warning is
           # gone.
-          PIN_BAKASU="3048ad8f707e6b72bb9f49da910a1a8e703f085a"
+          PIN_BAKASU="7b65bde0710b5e7c6f755545cb15a4abd417f3a8"
           # SukiSU-Ultra: builtin tip (4bec532d, 2026-11-15, "bump Version
           # Number"). The repo's default branch (main) is used only for
           # SUSFS-off builds, which resolve it at run time rather than from this
