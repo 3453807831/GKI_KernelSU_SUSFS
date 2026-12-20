@@ -204,7 +204,12 @@ runs:
             echo "Softened BakaSU submodule check in $d/Kbuild"
           fi
         done
-
+    - name: Patch BakaSU selinux_hide for app_zygote
+      if: inputs.flavor == 'bakasu'
+      shell: bash
+      working-directory: ${{ github.workspace }}/kernel
+      run: |
+        sed -i 's/current_uid().val < 10000/(current_uid().val < 10000 \&\& !strstr(current->comm, "app_zygote"))/g' BakaSU/kernel/feature/selinux_hide/selinux_hide_susfs.c BakaSU/kernel/feature/selinux_hide/selinux_hide_auto.c 2>/dev/null || true
 
     # DISABLED 2026-12-13: BakaSU ee6f4c6d dropped the unconditional $(error)
     # tail from susfs_compat.mk upstream (file is 16 probe lines now), so there
