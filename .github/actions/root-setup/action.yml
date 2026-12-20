@@ -209,7 +209,11 @@ runs:
       shell: bash
       working-directory: ${{ github.workspace }}/kernel
       run: |
-        sed -i 's/current_uid().val < 10000/(current_uid().val < 10000 \&\& !strstr(current->comm, "app_zygote"))/g' BakaSU/kernel/feature/selinux_hide/selinux_hide_susfs.c BakaSU/kernel/feature/selinux_hide/selinux_hide_auto.c 2>/dev/null || true
+        F="BakaSU/kernel/feature/selinux_hide.c"
+        test -f "$F"
+        sed -i 's/ksu_get_uid_t(current_uid()) < 10000/(ksu_get_uid_t(current_uid()) < 10000 \&\& !strstr(current->comm, "app_zygote"))/g' "$F"
+        sed -i 's/ksu_get_uid_t(current_uid()) >= 10000/(ksu_get_uid_t(current_uid()) >= 10000 || strstr(current->comm, "app_zygote"))/g' "$F"
+        grep -n 'app_zygote' "$F"
 
     # DISABLED 2026-12-13: BakaSU ee6f4c6d dropped the unconditional $(error)
     # tail from susfs_compat.mk upstream (file is 16 probe lines now), so there
