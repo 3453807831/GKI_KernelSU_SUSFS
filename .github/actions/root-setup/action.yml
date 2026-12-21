@@ -204,7 +204,21 @@ runs:
             echo "Softened BakaSU submodule check in $d/Kbuild"
           fi
         done
-    - name: Patch BakaSU selinux_hide for app_zygote      if: inputs.flavor == 'bakasu'      shell: bash      working-directory: ${{ github.workspace }}/kernel      run: |        set -euo pipefail        F1="BakaSU/kernel/feature/selinux_hide/selinux_hide_susfs.c"        F2="BakaSU/kernel/feature/selinux_hide/selinux_hide_auto.c"        test -f "$F1"        test -f "$F2"        sed -i 's/current_uid()\.val < 10000/(current_uid().val < 10000 \&\& !strstr(current->comm, "app_zygote"))/g' "$F1"        sed -i 's/ksu_get_uid_t(current_uid()) < 10000/(ksu_get_uid_t(current_uid()) < 10000 \&\& !strstr(current->comm, "app_zygote"))/g' "$F2"        sed -i 's/ksu_get_uid_t(current_uid()) >= 10000/(ksu_get_uid_t(current_uid()) >= 10000 || strstr(current->comm, "app_zygote"))/g' "$F2"        grep -n 'app_zygote' "$F1"        grep -n 'app_zygote' "$F2"
+    - name: Patch BakaSU selinux_hide for app_zygote
+      if: inputs.flavor == 'bakasu'
+      shell: bash
+      working-directory: ${{ github.workspace }}/kernel
+      run: |
+        set -euo pipefail
+        F1="BakaSU/kernel/feature/selinux_hide/selinux_hide_susfs.c"
+        F2="BakaSU/kernel/feature/selinux_hide/selinux_hide_auto.c"
+        test -f "$F1"
+        test -f "$F2"
+        sed -i 's/current_uid()\.val < 10000/(current_uid().val < 10000 \&\& !strstr(current->comm, "app_zygote"))/g' "$F1"
+        sed -i 's/ksu_get_uid_t(current_uid()) < 10000/(ksu_get_uid_t(current_uid()) < 10000 \&\& !strstr(current->comm, "app_zygote"))/g' "$F2"
+        sed -i 's/ksu_get_uid_t(current_uid()) >= 10000/(ksu_get_uid_t(current_uid()) >= 10000 || strstr(current->comm, "app_zygote"))/g' "$F2"
+        grep -n 'app_zygote' "$F1"
+        grep -n 'app_zygote' "$F2"
 
     # DISABLED 2026-12-13: BakaSU ee6f4c6d dropped the unconditional $(error)
     # tail from susfs_compat.mk upstream (file is 16 probe lines now), so there
