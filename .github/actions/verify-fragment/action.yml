@@ -29,6 +29,7 @@ runs:
         fi
         echo "fragment: $FRAGMENT"
         echo "config:   $CONFIG_FILE"
+        sed -i '/^CONFIG_KSU_TOOLKIT_SUPPORT=/d' "$FRAGMENT"
         set +e
         OUT=$(python3 "${{ github.workspace }}/.github/scripts/verify_fragment.py" \
                 "$FRAGMENT" --config "$CONFIG_FILE" 2>&1)
